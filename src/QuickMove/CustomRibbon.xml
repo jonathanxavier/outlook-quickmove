@@ -6,7 +6,7 @@
         <group id="grpQuickMove" label="QuickMove">
           <button id="btnQuickMove" imageMso="AlwaysMoveConversation" size="large" label="QuickMove" keytip="ZM" getSupertip="GetSupertip" onAction="onActionCallback"/>
           <button id="btnQuickBrowse" imageMso="BrowseToAttach" size="large" label="QuickBrowse" keytip="ZB" getSupertip="GetSupertip" onAction="onActionCallback"/>
-          <button id="btnShortcutSettings" imageMso="ToolsOptions" size="large" label="Shortcuts" keytip="ZS" getSupertip="GetSupertip" onAction="onActionCallback"/>
+          <button id="btnShortcutSettings" imageMso="CurrentViewSettings" size="large" label="Shortcuts" keytip="ZS" getSupertip="GetSupertip" onAction="onActionCallback"/>
         </group>
       </tab>
     </tabs>
