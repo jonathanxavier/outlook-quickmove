@@ -22,5 +22,29 @@ namespace QuickMove.Properties {
                 return defaultInstance;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Ctrl+Alt+M")]
+        public string QuickMoveShortcut {
+            get {
+                return ((string)(this["QuickMoveShortcut"]));
+            }
+            set {
+                this["QuickMoveShortcut"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Ctrl+Alt+B")]
+        public string QuickBrowseShortcut {
+            get {
+                return ((string)(this["QuickBrowseShortcut"]));
+            }
+            set {
+                this["QuickBrowseShortcut"] = value;
+            }
+        }
     }
 }

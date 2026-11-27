@@ -4,19 +4,19 @@
     <tabs>
       <tab idMso="TabMail">
         <group id="grpQuickMove" label="QuickMove">
-			    <button id="btnQuickMove" imageMso="AlwaysMoveConversation" size="large" label="QuickMove" onAction="onActionCallback"/>
-          <button id="btnQuickBrowse" imageMso="BrowseToAttach" size="large" label="QuickBrowse" onAction="onActionCallback"/>
+          <button id="btnQuickMove" imageMso="AlwaysMoveConversation" size="large" label="QuickMove" keytip="ZM" getSupertip="GetSupertip" onAction="onActionCallback"/>
+          <button id="btnQuickBrowse" imageMso="BrowseToAttach" size="large" label="QuickBrowse" keytip="ZB" getSupertip="GetSupertip" onAction="onActionCallback"/>
+          <button id="btnShortcutSettings" imageMso="ToolsOptions" size="large" label="Shortcuts" keytip="ZS" getSupertip="GetSupertip" onAction="onActionCallback"/>
         </group>
       </tab>
     </tabs>
   </ribbon>
   <contextMenus>
-	  <contextMenu idMso="ContextMenuMailItem">
-	    <button id="btnQuickMoveContext" imageMso="AlwaysMoveConversation" label="QuickMove" onAction="onActionCallback"/>
-	  </contextMenu>
+    <contextMenu idMso="ContextMenuMailItem">
+      <button id="btnQuickMoveContext" imageMso="AlwaysMoveConversation" label="QuickMove" getSupertip="GetSupertip" onAction="onActionCallback"/>
+    </contextMenu>
     <contextMenu idMso="ContextMenuMultipleItems">
-      <button id="btnQuickMoveContextConv" imageMso="AlwaysMoveConversation" label="QuickMove" onAction="onActionCallback"/>
+      <button id="btnQuickMoveContextConv" imageMso="AlwaysMoveConversation" label="QuickMove" getSupertip="GetSupertip" onAction="onActionCallback"/>
     </contextMenu>
   </contextMenus>
 </customUI>
-

@@ -52,10 +52,36 @@ namespace QuickMove
             {
                 Globals.ThisAddIn.quickMoveCalled();
             }
-            if (control.Id == "btnQuickBrowse") {
+            if (control.Id == "btnQuickBrowse")
+            {
                 Globals.ThisAddIn.quickBrowseCalled();
             }
+            if (control.Id == "btnShortcutSettings")
+            {
+                Globals.ThisAddIn.shortcutSettingsCalled();
+            }
+        }
 
+        public string GetSupertip(Office.IRibbonControl control)
+        {
+            if (control.Id == "btnQuickMove" || control.Id == "btnQuickMoveContext" || control.Id == "btnQuickMoveContextConv")
+            {
+                return "Move selected emails or conversations to a folder.\nShortcut: " + Globals.ThisAddIn.GetQuickMoveShortcutDisplay();
+            }
+            if (control.Id == "btnQuickBrowse")
+            {
+                return "Browse and switch to a folder.\nShortcut: " + Globals.ThisAddIn.GetQuickBrowseShortcutDisplay();
+            }
+            if (control.Id == "btnShortcutSettings")
+            {
+                return "Configure keyboard shortcuts for QuickMove and QuickBrowse.";
+            }
+            return string.Empty;
+        }
+
+        public void InvalidateRibbon()
+        {
+            this.ribbon?.Invalidate();
         }
 
         #region Membres IRibbonExtensibility
