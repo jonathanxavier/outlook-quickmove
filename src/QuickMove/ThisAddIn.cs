@@ -13,7 +13,7 @@ namespace QuickMove
 {
     public partial class ThisAddIn
     {
-        public static string version = "2.1.0";
+        public static string version = "2.2.0";
 
         private CustomRibbon customRibbon;
         private KeyboardShortcutManager shortcutManager;
