@@ -1,0 +1,87 @@
+<Window x:Class="QuickMove.ShortcutSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="QuickMove - Keyboard Shortcuts"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="lblInstructions"
+                   Grid.Row="0"
+                   TextWrapping="Wrap"
+                   Text="Click a shortcut field and press your desired key combination (require Ctrl or Alt, or F1-F24). Press Backspace or Delete to clear."/>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="lblQuickMove" Grid.Column="0" Text="QuickMove:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <TextBox x:Name="txtQuickMoveShortcut"
+                     Grid.Column="1"
+                     Height="28"
+                     Margin="0,0,8,0"
+                     Padding="6,0"
+                     IsReadOnly="True"
+                     IsReadOnlyCaretVisible="False"
+                     VerticalContentAlignment="Center"
+                     PreviewKeyDown="txtQuickMoveShortcut_PreviewKeyDown"/>
+            <Button x:Name="btnClearQuickMove" Grid.Column="2" Content="Clear" Height="28" Click="btnClearQuickMove_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="70"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="lblQuickBrowse" Grid.Column="0" Text="QuickBrowse:" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <TextBox x:Name="txtQuickBrowseShortcut"
+                     Grid.Column="1"
+                     Height="28"
+                     Margin="0,0,8,0"
+                     Padding="6,0"
+                     IsReadOnly="True"
+                     IsReadOnlyCaretVisible="False"
+                     VerticalContentAlignment="Center"
+                     PreviewKeyDown="txtQuickBrowseShortcut_PreviewKeyDown"/>
+            <Button x:Name="btnClearQuickBrowse" Grid.Column="2" Content="Clear" Height="28" Click="btnClearQuickBrowse_Click"/>
+        </Grid>
+
+        <TextBlock x:Name="txtValidation"
+                   Grid.Row="6"
+                   Foreground="#FFD32F2F"
+                   TextWrapping="Wrap"
+                   Visibility="Collapsed"/>
+
+        <Grid Grid.Row="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="80"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="btnResetDefaults" Grid.Column="0" Content="Reset Defaults" Padding="10,0" Height="28" Click="btnResetDefaults_Click"/>
+            <Button x:Name="btnSave" Grid.Column="2" Content="Save" Height="28" Click="btnSave_Click"/>
+            <Button x:Name="btnCancel" Grid.Column="4" Content="Cancel" Height="28" IsCancel="True" Click="btnCancel_Click"/>
+        </Grid>
+    </Grid>
+</Window>

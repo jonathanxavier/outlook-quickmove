@@ -15,14 +15,99 @@ namespace QuickMove
     {
         public static string version = "2.1.0";
 
+        private CustomRibbon customRibbon;
+        private KeyboardShortcutManager shortcutManager;
+
         private void ThisAddIn_Startup(object sender, System.EventArgs e)
         {
+            shortcutManager = new KeyboardShortcutManager(this.Application, quickMoveCalled, quickBrowseCalled);
+            LoadConfiguredShortcuts();
+            shortcutManager.Install();
+        }
+
+        private void LoadConfiguredShortcuts()
+        {
+            ShortcutBinding moveBinding = ShortcutBinding.ParseOrDefault(
+                Properties.Settings.Default.QuickMoveShortcut,
+                ShortcutBinding.DefaultQuickMove);
+
+            ShortcutBinding browseBinding = ShortcutBinding.ParseOrDefault(
+                Properties.Settings.Default.QuickBrowseShortcut,
+                ShortcutBinding.DefaultQuickBrowse);
+
+            if (!moveBinding.IsEmpty && moveBinding.Equals(browseBinding))
+            {
+                browseBinding = ShortcutBinding.Empty;
+            }
+
+            shortcutManager?.UpdateBindings(moveBinding, browseBinding);
+        }
+
+        public string GetQuickMoveShortcutDisplay()
+        {
+            return shortcutManager != null
+                ? shortcutManager.QuickMoveBinding.ToDisplayString()
+                : ShortcutBinding.DefaultQuickMove;
+        }
+
+        public string GetQuickBrowseShortcutDisplay()
+        {
+            return shortcutManager != null
+                ? shortcutManager.QuickBrowseBinding.ToDisplayString()
+                : ShortcutBinding.DefaultQuickBrowse;
+        }
+
+        public void shortcutSettingsCalled()
+        {
+            ShortcutBinding currentMove = shortcutManager != null
+                ? shortcutManager.QuickMoveBinding
+                : ShortcutBinding.ParseOrDefault(Properties.Settings.Default.QuickMoveShortcut, ShortcutBinding.DefaultQuickMove);
+
+            ShortcutBinding currentBrowse = shortcutManager != null
+                ? shortcutManager.QuickBrowseBinding
+                : ShortcutBinding.ParseOrDefault(Properties.Settings.Default.QuickBrowseShortcut, ShortcutBinding.DefaultQuickBrowse);
+
+            shortcutManager?.SetModalOpen(true);
+            try
+            {
+                var settingsWindow = new ShortcutSettingsWindow(currentMove, currentBrowse);
+                if (settingsWindow.ShowDialog() == true)
+                {
+                    Properties.Settings.Default.QuickMoveShortcut = settingsWindow.QuickMoveShortcut.IsEmpty
+                        ? "None"
+                        : settingsWindow.QuickMoveShortcut.ToString();
+                    Properties.Settings.Default.QuickBrowseShortcut = settingsWindow.QuickBrowseShortcut.IsEmpty
+                        ? "None"
+                        : settingsWindow.QuickBrowseShortcut.ToString();
+
+                    try
+                    {
+                        Properties.Settings.Default.Save();
+                    }
+                    catch (System.Exception ex)
+                    {
+                        MessageBox.Show("Unable to persist shortcut settings: " + ex.Message);
+                    }
+
+                    shortcutManager?.UpdateBindings(settingsWindow.QuickMoveShortcut, settingsWindow.QuickBrowseShortcut);
+                    customRibbon?.InvalidateRibbon();
+                }
+            }
+            finally
+            {
+                shortcutManager?.SetModalOpen(false);
+            }
         }
 
         // call this to invoke the add-in
         public void quickMoveCalled()
         {
-            Outlook.Folder current_folder = this.Application.ActiveExplorer().CurrentFolder as Outlook.Folder;
+            Outlook.Explorer activeExplorer = this.Application.ActiveExplorer();
+            Outlook.Folder current_folder = activeExplorer?.CurrentFolder as Outlook.Folder;
+            if (current_folder == null)
+            {
+                return;
+            }
 
             // if is table view
             if (current_folder.CurrentView.ViewType == Outlook.OlViewType.olTableView)
@@ -34,16 +119,28 @@ namespace QuickMove
 
                     List<string> allfolders = ListAllFolders(rootFolder);
 
-                    var form = new FolderSelector(allfolders);
-                    if (form.ShowDialog() == true)
+                    bool folderConfirmed;
+                    string selectedFolder;
+                    shortcutManager?.SetModalOpen(true);
+                    try
                     {
-                        string selectedFolder = form.selectedFolder;
+                        var form = new FolderSelector(allfolders);
+                        folderConfirmed = form.ShowDialog() == true;
+                        selectedFolder = form.selectedFolder;
+                    }
+                    finally
+                    {
+                        shortcutManager?.SetModalOpen(false);
+                    }
+
+                    if (folderConfirmed)
+                    {
 
                         Outlook.MAPIFolder foundFolder = findFolderByName(selectedFolder, rootFolder.Folders);
 
                         if (foundFolder != null)
                         {
-                            Outlook.Selection selection = Application.ActiveExplorer().Selection;
+                            Outlook.Selection selection = activeExplorer.Selection;
                             Outlook.Selection convHeaders = selection.GetSelection(Outlook.OlSelectionContents.olConversationHeaders) as Outlook.Selection;
 
                             if (convHeaders.Count >= 1)
@@ -93,7 +190,12 @@ namespace QuickMove
         // call this to invoke quickbrowse
         public void quickBrowseCalled()
         {
-            Outlook.Folder current_folder = this.Application.ActiveExplorer().CurrentFolder as Outlook.Folder;
+            Outlook.Explorer activeExplorer = this.Application.ActiveExplorer();
+            Outlook.Folder current_folder = activeExplorer?.CurrentFolder as Outlook.Folder;
+            if (current_folder == null)
+            {
+                return;
+            }
 
             // if is table view
             if (current_folder.CurrentView.ViewType == Outlook.OlViewType.olTableView)
@@ -105,16 +207,28 @@ namespace QuickMove
 
                     List<string> allfolders = ListAllFolders(rootFolder);
 
-                    var form = new FolderSelector(allfolders);
-                    if (form.ShowDialog() == true)
+                    bool folderConfirmed;
+                    string selectedFolder;
+                    shortcutManager?.SetModalOpen(true);
+                    try
                     {
-                        string selectedFolder = form.selectedFolder;
+                        var form = new FolderSelector(allfolders);
+                        folderConfirmed = form.ShowDialog() == true;
+                        selectedFolder = form.selectedFolder;
+                    }
+                    finally
+                    {
+                        shortcutManager?.SetModalOpen(false);
+                    }
+
+                    if (folderConfirmed)
+                    {
 
                         Outlook.MAPIFolder foundFolder = findFolderByName(selectedFolder, rootFolder.Folders);
 
                         if (foundFolder != null)
                         {
-                            this.Application.ActiveExplorer().CurrentFolder = foundFolder;
+                            activeExplorer.CurrentFolder = foundFolder;
                         }
                     }
                 }
@@ -172,11 +286,14 @@ namespace QuickMove
         // creates the ribbon in the outlook ui
         protected override Microsoft.Office.Core.IRibbonExtensibility CreateRibbonExtensibilityObject()
         {
-            return new CustomRibbon();
+            customRibbon = new CustomRibbon();
+            return customRibbon;
         }
 
         private void ThisAddIn_Shutdown(object sender, System.EventArgs e)
         {
+            shortcutManager?.Dispose();
+            shortcutManager = null;
         }
 
         #region Code généré par VSTO
