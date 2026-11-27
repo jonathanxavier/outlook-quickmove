@@ -10,8 +10,26 @@ This AddIn for Outlook is providing a quick way to move emails to a folder only 
 
 ## Features
 
-- Move emails or conversations to a folder
+- Move emails or conversations to a folder (`QuickMove`)
+- Browse and switch to any mail folder (`QuickBrowse`)
 - Fuzzy search of the folder in the entire structure
+- Configurable keyboard shortcuts via the Ribbon **Shortcuts** dialog
+
+
+## Keyboard Shortcuts
+
+| Operation | Default Shortcut | Ribbon KeyTip (`Home` tab) |
+| :--- | :--- | :--- |
+| **QuickMove** | `Ctrl+Alt+M` | `ZM` |
+| **QuickBrowse** | `Ctrl+Alt+B` | `ZB` |
+| **Shortcut Settings** | — | `ZS` |
+
+Click **Shortcuts** in the **QuickMove** Ribbon group to change bindings, clear a shortcut (`Backspace` / `Delete`), or restore defaults.
+
+Inside the folder selector popup:
+- **Type** to filter folders
+- **`Up` / `Down`**, **`Home` / `End`** to navigate
+- **`Enter`** to confirm, **`Esc`** to cancel
 
 
 ## Installation
