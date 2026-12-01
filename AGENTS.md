@@ -60,7 +60,7 @@ C:\GitHub\outlook-quickmove
 
 3. **Move & Browse Execution (`ThisAddIn.cs` + `FolderSelector.xaml.cs`)**
    - `quickMoveCalled()` and `quickBrowseCalled()` currently execute only when `activeExplorer.CurrentFolder` uses an `OlViewType.olTableView` with `TableView.ShowConversationByDate == true`, enumerating `OlItemType.olMailItem` folders under `Application.Session.DefaultStore.GetRootFolder()`.
-   - `FolderSelector` strips the root mailbox prefix for display, performs case-insensitive substring filtering with French diacritic folding (`é/è/ê -> e`, `à -> a`, `ç -> c`, `ù -> u`), and supports wrap-around `Up`/`Down`, `Home`/`End`, `Enter`/double-click, and `Esc`.
+   - `FolderSelector` strips the root mailbox prefix for display, precomputes normalized search keys via `NormalizeForSearch` (Unicode `FormD` decomposition stripping `NonSpacingMark` diacritics + common Latin ligature/letter folding + lowercasing) for full case- and accent-insensitive substring filtering, and supports wrap-around `Up`/`Down`, `Home`/`End`, `Enter`/double-click, and `Esc`.
    - `quickMoveCalled()` checks `selection.GetSelection(OlSelectionContents.olConversationHeaders)` first (moving all `MailItem` entries in each `ConversationHeader.GetItems()`), falling back to iterating `selection` directly. `quickBrowseCalled()` assigns `activeExplorer.CurrentFolder = foundFolder`.
 
 ---
