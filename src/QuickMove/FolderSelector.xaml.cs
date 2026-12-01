@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,11 +22,24 @@ namespace QuickMove
     /// </summary>
     public partial class FolderSelector : Window
     {
+        private struct FolderEntry
+        {
+            public FolderEntry(string displayName, string normalizedName)
+            {
+                DisplayName = displayName;
+                NormalizedName = normalizedName;
+            }
+
+            public string DisplayName { get; }
+            public string NormalizedName { get; }
+        }
+
         public string selectedFolder = "";
 
         private string mailBoxName = "";
 
         private List<string> originalFolders = new List<string>();
+        private readonly List<FolderEntry> folderEntries = new List<FolderEntry>();
 
         public FolderSelector(List<string> folders)
         {
@@ -37,17 +51,22 @@ namespace QuickMove
                 ApplyDarkTheme();
             }
 
-            originalFolders = folders;
+            originalFolders = folders ?? new List<string>();
 
-            mailBoxName = originalFolders[0] + "\\";
-
-            for (int i = 0; i < originalFolders.Count; i++)
+            if (originalFolders.Count > 0)
             {
-                string folder_name = originalFolders[i].Replace(mailBoxName, "");
-                lbFolders.Items.Add(folder_name);
+                mailBoxName = originalFolders[0] + "\\";
+
+                for (int i = 0; i < originalFolders.Count; i++)
+                {
+                    string folder_name = originalFolders[i].Replace(mailBoxName, "");
+                    folderEntries.Add(new FolderEntry(folder_name, NormalizeForSearch(folder_name)));
+                    lbFolders.Items.Add(folder_name);
+                }
+
+                lbFolders.SelectedIndex = 0;
             }
 
-            lbFolders.SelectedIndex = 0;
             txtSearch.Focus();
 #if DEBUG
             this.Title = "QuickMove " + ThisAddIn.version + " - DEBUG";
@@ -56,21 +75,65 @@ namespace QuickMove
 #endif
         }
 
+        internal static string NormalizeForSearch(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+
+            string decomposed = value.Normalize(NormalizationForm.FormD);
+            StringBuilder sb = new StringBuilder(decomposed.Length);
+
+            foreach (char c in decomposed)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+                {
+                    continue;
+                }
+
+                char lower = char.ToLowerInvariant(c);
+                switch (lower)
+                {
+                    case 'œ':
+                        sb.Append("oe");
+                        break;
+                    case 'æ':
+                        sb.Append("ae");
+                        break;
+                    case 'ß':
+                        sb.Append("ss");
+                        break;
+                    case 'ø':
+                        sb.Append('o');
+                        break;
+                    case 'ł':
+                        sb.Append('l');
+                        break;
+                    case 'đ':
+                    case 'ð':
+                        sb.Append('d');
+                        break;
+                    default:
+                        sb.Append(lower);
+                        break;
+                }
+            }
+
+            return sb.ToString().Normalize(NormalizationForm.FormC);
+        }
+
         private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             lbFolders.Items.Clear();
 
-            string searchText = txtSearch.Text.ToLower();
+            string searchText_clean = NormalizeForSearch(txtSearch.Text);
 
-            foreach (string folder in originalFolders)
+            foreach (FolderEntry entry in folderEntries)
             {
-
-                string folder_clean = folder.ToLower().Replace('é', 'e').Replace('à', 'a').Replace('è', 'e').Replace('ê', 'e').Replace('ç', 'c').Replace('ù', 'u');
-                string searchText_clean = searchText.ToLower().Replace('é', 'e').Replace('à', 'a').Replace('è', 'e').Replace('ê', 'e').Replace('ç', 'c').Replace('ù', 'u');
-
-                if (folder_clean.Contains(searchText_clean))
+                if (entry.NormalizedName.Contains(searchText_clean))
                 {
-                    lbFolders.Items.Add(folder.Replace(mailBoxName, ""));
+                    lbFolders.Items.Add(entry.DisplayName);
                 }
             }
 
@@ -89,6 +152,11 @@ namespace QuickMove
         private void returnSelectedFolder()
         {
             int index = this.lbFolders.SelectedIndex;
+            if (index < 0 || index >= this.lbFolders.Items.Count)
+            {
+                return;
+            }
+
             this.DialogResult = true;
             this.selectedFolder = mailBoxName + lbFolders.Items[index].ToString();
             this.Close();
@@ -99,6 +167,12 @@ namespace QuickMove
             if (e.Key == Key.Escape)
             {
                 this.Close();
+                return;
+            }
+
+            if (lbFolders.Items.Count == 0)
+            {
+                return;
             }
 
             if (e.Key == Key.Down)
