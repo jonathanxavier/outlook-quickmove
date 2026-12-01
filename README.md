@@ -12,7 +12,7 @@ This AddIn for Outlook is providing a quick way to move emails to a folder only 
 
 - Move emails or conversations to a folder (`QuickMove`)
 - Browse and switch to any mail folder (`QuickBrowse`)
-- Fuzzy search of the folder in the entire structure
+- Case- and accent-insensitive search of folders across the entire mailbox structure
 - Configurable keyboard shortcuts via the Ribbon **Shortcuts** dialog
 
 
